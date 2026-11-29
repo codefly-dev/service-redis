@@ -12,6 +12,20 @@ network and configuration model (`codefly-dev/core`), or the `codefly` CLI that
 drives it. Ports, endpoints, credentials and naming arrive from core's
 configuration flow — this agent consumes them, it does not decide them.
 
+## How you build here
+
+Governed by the handbook's [development contract](https://github.com/obin-ai/handbook/blob/main/getting-started/development.md);
+read it before the first change. In short:
+
+1. What a person exercises is a composed service started by `codefly run
+   service`, never a hand-written server or a launcher.
+2. Code generated from a contract comes from `codefly generate`.
+3. Never hardcode an address, port, DSN, credential or host name; the SDK and
+   the CLI resolve each one.
+4. Local first, from the lowest level, and no pull request until the change is
+   validated on an environment.
+5. No test starts a Kubernetes cluster.
+
 ## How to behave
 
 Fleet standard — [handbook#68](https://github.com/obin-ai/handbook/issues/68).
@@ -27,12 +41,9 @@ was supposed to resolve, and the result still boots and serves.
   existing seam answered, and your reason for its placement is that a
   convenient loop was already there rather than that the responsibility belongs
   to it.
-- **Build the simplest thing that works; size is the signal.** A coding task's
-  budget is about **500 hand-written lines** — generated output does not count,
-  tests count apart — and past **2,000** the change has become a second system,
-  so **stop and ask the user** instead of finishing it. Two tells, checkable
-  before the code exists: you cannot name the one responsibility the change
-  adds, and it is growing to make the end goal pass rather than to put a
+- **Build the simplest thing that works.** Two tells that a change is not it,
+  checkable before the code exists: you cannot name the one responsibility the
+  change adds, and it is growing to make the end goal pass rather than to put a
   behaviour where it belongs. Wanting it to work licenses no means to get
   there.
 - **A gap in the tooling is a bug in the tooling — never a reason to reach around
@@ -76,7 +87,7 @@ was supposed to resolve, and the result still boots and serves.
 ## Build and test
 
 Derived from `.github/workflows/ci.yml` and the shared
-`codefly-dev/core/.github/workflows/go-service-ci.yml@v0.19.4` it calls. Go comes
+`codefly-dev/core/.github/workflows/go-service-ci.yml@18555ee1d782b6b37957d16c0a9195f7cd6f44ed` it calls. Go comes
 from `go.mod`; CI disables setup-go's cache because it corrupts the downloaded
 toolchain module on restore.
 
@@ -100,11 +111,9 @@ Keep `-timeout 30m`. Go's default 10m is not enough on a cold image cache —
 measured, `TestRealRedisReadinessOverDocker` alone took 590s on a first pull and
 timed out; warm, the whole suite is ~2m.
 
-The `image` job additionally builds the runtime image, smoke-tests it with
-`redis-cli ping`, scans it with trivy (`HIGH,CRITICAL`, `--exit-code 1`), and
-verifies the pin two independent ways: that the digest is reproducible from these
-inputs, and that it is *anonymously* pullable. The `ci` job `needs: image`, so a
-broken image stops build, vet and test from reporting at all.
+The `ci` job `needs: image`, so a broken image stops build, vet and test from
+reporting at all; what the `image` job checks is in the `runtime-image-pin`
+skill.
 
 ## Where things live
 
@@ -140,13 +149,10 @@ broken image stops build, vet and test from reporting at all.
   container: deliberate and owner-accepted, because core's docker runner has no
   container-to-container network. Changing that is a core capability, not a
   workaround to build here.
-- **`runtime-image.json` is a lock, not documentation.** Publish the image before
-  you pin its digest: the reproducibility check passes on a pin that was never
-  pushed, and only the anonymous-pull check catches it. See the
-  `runtime-image-pin` skill.
-- **The platform list in the lock is load-bearing.** CI builds exactly those
-  platforms, so the digest comparison is what proves the published index ships
-  them, and image SBOM evidence owes one subject per platform.
+- **`runtime-image.json` is a lock, not documentation,** and its platform list
+  is load-bearing. Publish the image before you pin its digest. Why only one of
+  CI's two checks catches a pin that was never pushed, and what the platform
+  list drives, are in the `runtime-image-pin` skill.
 - **This agent provides `codefly.dev/cache`** (codefly-dev/interface-cache):
   the `cache` group (`driver: redis`, the `redis` group's `connection`) and the
   `cache/` driver. Only `TestRealRedisCache*` proves them: the conformance suite

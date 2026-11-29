@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/codefly-dev/core/runners/runstate"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -30,6 +31,10 @@ func TestRedisStateKeyPreservesLegacyUnscopedLocation(t *testing.T) {
 	sum := sha256.Sum256([]byte(testServiceLocation))
 	legacy := filepath.Join(cache, "codefly", "redis", hex.EncodeToString(sum[:])[:16])
 
+	// The location on a developer's machine, not this suite's own store.
+	suite := redisCacheRoot
+	redisCacheRoot = machineRedisCacheRoot
+	t.Cleanup(func() { redisCacheRoot = suite })
 	root, err := redisRuntimeRoot(redisStateKey(testServiceLocation, ""))
 	if err != nil {
 		t.Fatal(err)
@@ -530,7 +535,7 @@ func TestResolveStoreAgainstRealNix(t *testing.T) {
 		t.Skip("nix is not installed")
 	}
 	ctx := context.Background()
-	n, err := newNixRedis(ctx, redisStateKey(t.TempDir(), "inv"+uniqueScopeSuffix(t)), 16379, "", nil)
+	n, err := newNixRedis(ctx, runstate.Run{}, redisStateKey(t.TempDir(), "inv"+uniqueScopeSuffix(t)), 16379, "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
