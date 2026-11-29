@@ -11,8 +11,8 @@ FROM ${REDIS_IMAGE} AS runtime
 # base's vulnerable revisions (CVE-2026-107891 in musl/musl-utils 1.2.5-r23,
 # CVE-2026-85091 in zlib 1.3.2-r0), which consumers' image scans block.
 RUN apk add --no-cache --upgrade \
-    libcrypto3=3.5.9-r0 \
-    libssl3=3.5.9-r0 \
+    libcrypto3=3.5.9-r1 \
+    libssl3=3.5.9-r1 \
     musl=1.2.5-r24 \
     musl-utils=1.2.5-r24 \
     setpriv=2.41.6-r1 \
