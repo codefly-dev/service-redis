@@ -181,7 +181,7 @@ func TestEnumeratedSubjectsSatisfyCoverage(t *testing.T) {
 			Digest:   childDigest(i),
 			Platform: subject.GetPlatform(),
 			Subjects: []*builderv1.ImageSubject{subject},
-			Bom:      &agentv1.Bom{Components: []*agentv1.Component{{Name: "busybox", Version: "1.37.0-r30"}}},
+			Bom:      &agentv1.Bom{Components: []*agentv1.Component{{Name: "busybox", Version: "1.37.0-r31"}}},
 			Tool:     "syft",
 			Sha256:   "deterministic",
 		})
