@@ -10,12 +10,17 @@ FROM ${REDIS_IMAGE} AS runtime
 # Alpine index before it was named here, and musl-utils and zlib stayed at the
 # base's vulnerable revisions (CVE-2026-107891 in musl/musl-utils 1.2.5-r23,
 # CVE-2026-85091 in zlib 1.3.2-r0), which consumers' image scans block.
+# busybox, busybox-binsh and ssl_client are named for the same reason: the base
+# ships them at 1.37.0-r30, which carries CVE-2026-140044.
 RUN apk add --no-cache --upgrade \
-    libcrypto3=3.5.9-r1 \
-    libssl3=3.5.9-r1 \
+    busybox=1.37.0-r31 \
+    busybox-binsh=1.37.0-r31 \
+    libcrypto3=3.5.10-r0 \
+    libssl3=3.5.10-r0 \
     musl=1.2.5-r24 \
     musl-utils=1.2.5-r24 \
     setpriv=2.41.6-r1 \
+    ssl_client=1.37.0-r31 \
     zlib=1.4-r0 && \
     rm -f /var/log/apk.log
 
