@@ -12,6 +12,14 @@ FROM ${REDIS_IMAGE} AS runtime
 # CVE-2026-85091 in zlib 1.3.2-r0), which consumers' image scans block.
 # busybox, busybox-binsh and ssl_client are named for the same reason: the base
 # ships them at 1.37.0-r30, which carries CVE-2026-140044.
+#
+# Upgrading busybox runs its post-upgrade script, which adds the klogd account,
+# and adduser stamps /etc/shadow with the day it ran (days since the epoch).
+# Left there, the image digest would change at every UTC midnight and the lock
+# could never hold. The sed clears that field for every account, which is how
+# the Alpine base records its own (no password ageing); the redis account's
+# value came with the base and was constant, and is cleared with the rest so
+# no account a package script adds later can bring the date back.
 RUN apk add --no-cache --upgrade \
     busybox=1.37.0-r31 \
     busybox-binsh=1.37.0-r31 \
@@ -22,6 +30,7 @@ RUN apk add --no-cache --upgrade \
     setpriv=2.41.6-r1 \
     ssl_client=1.37.0-r31 \
     zlib=1.4-r0 && \
+    sed -i -E 's/^([^:]*:[^:]*):[0-9]+:/\1::/' /etc/shadow && \
     rm -f /var/log/apk.log
 
 LABEL org.opencontainers.image.source="https://github.com/codefly-dev/service-redis"
