@@ -1,0 +1,23 @@
+agent	runtime.go	6379	Redis image port mapped by the provider to the assigned service port and used by image-local readiness.
+agent	templates/deployment/kustomize/base/stateful-set.yaml.tmpl	6379	Redis image port mapped by the provider to the assigned service port and used by image-local readiness.
+doc	AGENTS.md	6379	Explains the distinction between an assigned address and the native engine port.
+doc	runtime.go	localhost:65350	Explains the distinction between an assigned address and the native engine port.
+doc	runtime_test.go	65535	Explains the distinction between an assigned address and the native engine port.
+protocol	main.go	redis://%s	The provider publishes the Redis driver URI for the resolved address.
+transport	agentinformation_test.go	google.golang.org/grpc.NewClient	Agent admission test inspects the generated Agent client over the child process handshake socket.
+transport	nixredis_concurrent_test.go	net.DialTimeout	Tests the Redis AUTH wire reply for two real servers using independently allocated ports.
+transport	redisprobe.go	net.Dialer.DialContext	Redis provider implements its native RESP readiness handshake at the assigned endpoint.
+transport	runtime_alias_test.go	net.Dialer.DialContext	Checks the particular address published for each read/write endpoint accepts the Redis wire protocol.
+transport	runtimeredis_test.go	net.DialTimeout	Checks that a stopped Redis process refuses TCP connections at its formerly assigned address.
+vector	cache_targets_test.go	:6379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	cacheprovider_test.go	127.0.0.1:6379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	composition_test.go	localhost:6379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	composition_test.go	redis://:p%40ss%3A%2F%20word@localhost:6379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	deployment_test.go	6379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	nixredis_lifecycle_test.go	16379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	nixredis_lifecycle_test.go	6379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	nixredis_test.go	16379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	replicas_test.go	6380	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	replicas_test.go	6381	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	runtime_alias_test.go	16003	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
+vector	runtime_lifecycle_test.go	6379	Redis configuration, lifecycle or deployment fixture. Live listeners receive independently allocated ports.
