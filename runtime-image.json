@@ -1,7 +1,7 @@
 {
   "name": "ghcr.io/codefly-dev/service-redis-runtime",
-  "tag": "redis-8.8.0-openssl-3.5.10-r0-busybox-1.38.0-r9-setpriv-2.42.4-r3-musl-1.2.6-r7-zlib-1.4-r0-alpine3.25",
-  "digest": "sha256:d2190c619f15296dee3676d4706c7b65fe8aa51480626d3ca557798f890d8a8d",
+  "tag": "redis-8.8.0-openssl-3.5.10-r0-busybox-1.38.0-r9-setpriv-2.42.4-r3-musl-1.2.6-r7-zlib-1.4-r0-alpine3.25-2",
+  "digest": "sha256:e268544ba54616d6cb77c17d6631df1032d3bded5b736b181d52ec8b733dbdc1",
   "platforms": [
     "linux/amd64",
     "linux/arm64"

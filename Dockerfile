@@ -36,6 +36,5 @@ RUN apk add --no-cache --upgrade \
 
 LABEL org.opencontainers.image.source="https://github.com/codefly-dev/service-redis"
 
-EXPOSE 6379
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["redis-server"]
