@@ -3,34 +3,39 @@
 ARG REDIS_IMAGE=redis:8.8.0-alpine@sha256:9d317178eceac8454a2284a9e6df2466b93c745529947f0cd42a0fa9609d7005
 ARG SOURCE_DATE_EPOCH=0
 
-FROM ${REDIS_IMAGE} AS runtime
+ARG ALPINE_IMAGE=alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+FROM ${REDIS_IMAGE} AS redis
 
-# --upgrade also upgrades each named package's dependencies, so every package
-# this transaction changes is named at its exact version: musl floated with the
-# Alpine index before it was named here, and musl-utils and zlib stayed at the
-# base's vulnerable revisions (CVE-2026-107891 in musl/musl-utils 1.2.5-r23,
-# CVE-2026-85091 in zlib 1.3.2-r0), which consumers' image scans block.
-# busybox, busybox-binsh and ssl_client are named for the same reason: the base
-# ships them at 1.37.0-r30, which carries CVE-2026-140044.
-#
-# Upgrading busybox runs its post-upgrade script, which adds the klogd account,
-# and adduser stamps /etc/shadow with the day it ran (days since the epoch).
-# Left there, the image digest would change at every UTC midnight and the lock
-# could never hold. The sed clears that field for every account, which is how
-# the Alpine base records its own (no password ageing); the redis account's
-# value came with the base and was constant, and is cleared with the rest so
-# no account a package script adds later can bring the date back.
+# Keep the upstream server, CLI and entrypoint at the same version as Nix.
+# Alpine 3.23 lacks a fixed BusyBox on arm64. Supply the runtime libraries
+# from a single patched Alpine branch for both architectures.
+FROM ${ALPINE_IMAGE} AS runtime
+COPY --from=redis /usr/local/ /usr/local/
+ENV REDIS_VERSION=8.8.0
+WORKDIR /data
+
 RUN apk add --no-cache --upgrade \
-    busybox=1.37.0-r31 \
-    busybox-binsh=1.37.0-r31 \
+    busybox=1.38.0-r9 \
+    busybox-binsh=1.38.0-r9 \
     libcrypto3=3.5.10-r0 \
     libssl3=3.5.10-r0 \
-    musl=1.2.5-r24 \
-    musl-utils=1.2.5-r24 \
-    setpriv=2.41.6-r1 \
-    ssl_client=1.37.0-r31 \
+    musl=1.2.6-r7 \
+    musl-utils=1.2.6-r7 \
+    libcap-ng=0.9.6-r0 \
+    libeconf=0.8.8-r0 \
+    libgcc=15.2.0-r9 \
+    libstdc++=15.2.0-r9 \
+    setpriv=2.42.4-r3 \
+    ssl_client=1.38.0-r9 \
     zlib=1.4-r0 && \
+    addgroup -g 1000 -S redis && \
+    adduser -S -D -H -u 999 -G redis redis && \
+    chown redis:redis /data && \
     sed -i -E 's/^([^:]*:[^:]*):[0-9]+:/\1::/' /etc/shadow && \
     rm -f /var/log/apk.log
 
 LABEL org.opencontainers.image.source="https://github.com/codefly-dev/service-redis"
+
+EXPOSE 6379
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["redis-server"]
